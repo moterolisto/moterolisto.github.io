@@ -108,6 +108,22 @@ td.n{text-align:right;white-space:nowrap}
 .step{margin:0 0 14px;max-width:70ch}
 .sizes.six{grid-template-columns:repeat(6,minmax(0,1fr))}
 .sizelink{font-size:14px;font-weight:600;color:var(--ink);text-underline-offset:3px;align-self:flex-start;padding:6px 0}
+.trust{background:var(--card);border-bottom:1px solid var(--line);padding-block:clamp(22px,3vw,36px)}
+.steps{display:grid;grid-template-columns:repeat(3,minmax(0,1fr));gap:18px}
+.st{display:flex;gap:12px;align-items:flex-start}
+.st span{flex:none;width:34px;height:34px;border-radius:50%;background:var(--vis);color:var(--visInk);font:800 17px Archivo,sans-serif;display:grid;place-items:center}
+.st b{font:700 16px Archivo,Inter,sans-serif}.st p{margin:2px 0 0;font-size:15px;color:var(--muted)}
+.shield{display:flex;gap:12px;align-items:flex-start;margin-top:18px;padding:14px 16px;border-radius:14px;background:light-dark(#eef6d6,#232a14);color:var(--ink)}
+.shield svg{flex:none;width:30px;height:30px;color:var(--deal)}.shield p{margin:0;font-size:15px}
+.about{background:var(--card);border-top:1px solid var(--line)}
+.aboutin{display:flex;gap:clamp(16px,3vw,32px);align-items:flex-start}
+.helm{flex:none;width:clamp(72px,10vw,110px);height:auto}
+.about p{max-width:66ch;margin:8px 0 0}
+.chips2{display:flex;flex-wrap:wrap;gap:6px}
+.vb{font-size:12px;font-weight:600;padding:2px 8px;border-radius:99px;border:1px solid var(--line);color:var(--ink);white-space:nowrap}
+.vb.of{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+.updated{display:inline-block;margin-top:14px;font-size:13px;color:#c5c9cf;border:1px solid rgba(255,255,255,.18);padding:3px 10px;border-radius:99px}
+@media(max-width:760px){.steps{grid-template-columns:1fr;gap:12px}.aboutin{flex-direction:column}}
 .sizes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
 .size{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
 .size b{display:block;font:800 30px Archivo,sans-serif}
@@ -152,6 +168,7 @@ footer b{color:#fff}
     </div>
     <h1>Lo que el motero necesita para rodar todos los días</h1>
     <p>Cascos, guantes, impermeables, baúles y accesorios que se consiguen en Mercado Libre Colombia. Escoge la categoría, busca por marca y cómpralo con envío y compra protegida.</p>
+    <span class="updated">Precios revisados el 1 de diciembre de 2026</span>
   </div>
   <div class="scene" id="scene" role="button" tabindex="0" aria-label="Moto animada: tócala para que el motero se baje y te salude">
     <span class="hint">Toca la moto</span>
@@ -223,6 +240,19 @@ footer b{color:#fff}
 </header>
 
 <main>
+  <section class="band trust" aria-label="Cómo comprar">
+    <div class="wrap">
+      <div class="steps">
+        <div class="st"><span>1</span><div><b>Escoge aquí</b><p>Compara precios, tallas y opiniones reales de Mercado Libre.</p></div></div>
+        <div class="st"><span>2</span><div><b>Toca "¡Lo quiero!"</b><p>Se abre el producto en Mercado Libre. En esta página nunca pagas nada.</p></div></div>
+        <div class="st"><span>3</span><div><b>Paga y recibe por Mercado Libre</b><p>Con tus medios de pago de siempre, cuotas y envío con seguimiento.</p></div></div>
+      </div>
+      <div class="shield">
+        <svg viewBox="0 0 24 24" aria-hidden="true"><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z" fill="currentColor" opacity=".18"/><path d="M12 2l8 3v6c0 5-3.4 9.4-8 11-4.6-1.6-8-6-8-11V5z M8.5 12l2.5 2.5 4.5-5" fill="none" stroke="currentColor" stroke-width="2" stroke-linejoin="round" stroke-linecap="round"/></svg>
+        <p><b>Tu compra queda protegida por Mercado Libre.</b> Con Compra Protegida recibes el producto que esperabas o te devuelven la plata, y la mayoría de estos productos tienen devolución gratis. Revisa las condiciones en cada publicación.</p>
+      </div>
+    </div>
+  </section>
   <section class="band" id="cascos">
     <div class="wrap">
       <div class="bar">
@@ -312,6 +342,16 @@ footer b{color:#fff}
         <p class="note">Cada tienda tiene su propia tabla, por eso la misma talla cambia de un impermeable a otro. Para el Prius Plus (de S a XXL) revisa la guía en su publicación.</p>
         <details><summary>¿Cómo sé si me queda bien?</summary><p>Siéntate como si fueras en la moto. El pantalón debe tapar el tobillo y la bota del zapato, y la chaqueta debe cubrirte la cintura sin dejar la espalda al aire. Si al estirar los brazos hacia el manubrio la manga deja ver la muñeca, pide una talla más.</p></details>
         <details><summary>¿Y el morral?</summary><p>No lo metas dentro de la chaqueta: se moja igual y te quita movilidad. Mejor un cubre maleta impermeable o un baúl.</p></details>
+      </div>
+    </div>
+  </section>
+  <section class="band about" aria-label="Quién soy">
+    <div class="wrap aboutin">
+      <svg class="helm" viewBox="0 0 120 120" aria-hidden="true"><circle cx="60" cy="60" r="58" fill="#c8f031"/><path d="M28 78c-2-26 14-46 36-47 22-1 36 14 36 36v11c0 5-4 7-8 7H70l-4 9H40c-7 0-11-7-12-16z" fill="#1f2226"/><path d="M34 62c4-12 14-18 26-18h22c5 0 7 4 5 9l-6 14H36z" fill="#4a5058"/></svg>
+      <div>
+        <h2>Quién está detrás</h2>
+        <p>Soy Bryan, repartidor en moto en Bogotá. Todos los días veo qué casco aguanta, qué impermeable sí aguanta un aguacero y qué guantes se rompen al mes. Armé esta página con productos que vale la pena comprar, para que no botes la plata en algo malo.</p>
+        <p>No vendo ni despacho nada: te muestro las opciones, te digo lo bueno y lo malo de cada una, y tú compras directo en Mercado Libre. Si un producto tiene un detalle, como tallas que no cuadran o datos que se contradicen, te lo digo en su tarjeta.</p>
       </div>
     </div>
   </section>
@@ -485,7 +525,7 @@ function render(){
       ${c.badge?`<span class="badge">${c.badge}</span>`:''}<span class="type">${c.tipo||c.cat}</span></div>
     <div class="body">
       <h3>${c.name}</h3>
-      ${c.rating?`<div class="rate"><b>★ ${c.rating.toFixed(1)}</b> · ${c.reviews} opiniones en Mercado Libre</div>`:''}
+      ${(()=>{const t=[...(c.meta||[]),c.seller||''].join(' ');const v=[];if(/Tienda oficial/i.test(t))v.push('<span class="vb of">Tienda oficial</span>');if(/MercadoL[íi]der/i.test(t))v.push('<span class="vb">Vendedor MercadoLíder</span>');if(/Full/.test(t))v.push('<span class="vb">Envío Full</span>');return v.length?`<div class="chips2">${v.join('')}</div>`:''})()}${c.rating?`<div class="rate"><b>★ ${c.rating.toFixed(1)}</b> · ${c.reviews} opiniones en Mercado Libre</div>`:''}
       <div class="price"><strong>${fmt(c.price)}</strong>${c.old?`<s>${fmt(c.old)}</s><em>${off(c)}% menos</em>`:''}</div>
       ${c.note?`<p class="note" style="margin:0">${c.note}</p>`:''}<p class="best">${c.best}</p>
       <ul>${c.feats.map(f=>`<li>${f}</li>`).join('')}</ul>
