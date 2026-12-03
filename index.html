@@ -490,7 +490,7 @@ function render(){
       ${c.note?`<p class="note" style="margin:0">${c.note}</p>`:''}<p class="best">${c.best}</p>
       <ul>${c.feats.map(f=>`<li>${f}</li>`).join('')}</ul>
       <div class="meta">${[c.cert?`Certificación: ${c.cert}`:'',c.tallas?`Tallas: ${c.tallas}`:'',...(c.meta||[]),c.seller||''].filter(Boolean).join('<br>')}</div>
-      ${['Cascos','Guantes','Impermeables'].includes(c.cat)?`<a class="sizelink" href="#tallas" data-t="${c.cat}">¿Cuál es mi talla?</a>`:''}<a class="buy" href="${c.url}" target="_blank" rel="sponsored noopener">Ver fotos y comprar en Mercado Libre</a>
+      ${['Cascos','Guantes','Impermeables'].includes(c.cat)?`<a class="sizelink" href="#tallas" data-t="${c.cat}">¿Cuál es mi talla?</a>`:''}<a class="buy" href="${c.url}" target="_blank" rel="sponsored noopener" aria-label="Lo quiero: ver ${c.name} en Mercado Libre">¡Lo quiero!</a>
     </div></article>`).join(''):'<p class="empty">No hay productos con ese filtro todavía.</p>';
 }
 tiposEl.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{
