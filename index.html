@@ -1,0 +1,515 @@
+<!DOCTYPE html>
+<html lang="es">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>Casco Listo</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link href="https://fonts.googleapis.com/css2?family=Archivo:wght@500;700;800&family=Inter:wght@400;500;600&display=swap" rel="stylesheet">
+<style>
+/* VOICE: un amigo motero que ya probó, directo y claro, sin vender humo.
+   IDEA: una vitrina en el asfalto: carril con líneas pintadas y cascos en fila.
+   PICTURE: cascos dibujados de perfil sobre la vía, con sombra y brillo.
+   COLOUR and TYPE: asfalto #1f2226, blanco, verde chaleco reflectivo #c8f031 de acento; Archivo 800 + Inter.
+   LAYOUT: banda de asfalto con título y cascos, filtros, tarjetas, tabla comparativa, guía de tallas, aviso. */
+:root{color-scheme:light dark;
+--bg:light-dark(#f3f3ef,#121417);--ink:light-dark(#15171a,#eceee8);--muted:light-dark(#5b6068,#a3a8b0);
+--card:light-dark(#ffffff,#1c1f23);--line:light-dark(#dedfd8,#2c3036);
+--asphalt:#1f2226;--vis:#c8f031;--visInk:#1a2004;--deal:light-dark(#0b7a3b,#5fd38d)}
+:root[data-theme=light]{color-scheme:light}:root[data-theme=dark]{color-scheme:dark}
+*{box-sizing:border-box;min-width:0}
+[hidden]{display:none!important}
+body{margin:0;background:var(--bg);color:var(--ink);font:16px/1.55 Inter,system-ui,sans-serif;overflow-x:clip}
+h1,h2,h3{font-family:Archivo,Inter,sans-serif;line-height:1.05;text-wrap:balance;margin:0}
+.band{padding:clamp(28px,4vw,64px) max(5vw,16px)}
+.wrap{max-width:1240px;margin:0 auto}
+.scroll{overflow-x:auto}
+a{color:inherit}
+/* hero */
+.hero{background:var(--asphalt);color:#f4f5f0;position:relative}
+.top{display:flex;justify-content:space-between;align-items:center;gap:12px;flex-wrap:wrap;margin-bottom:clamp(20px,4vw,40px)}
+.logo{font:800 20px Archivo,sans-serif;display:flex;align-items:center;gap:8px}
+.logo i{width:14px;height:14px;border-radius:50%;background:var(--vis);display:inline-block}
+.tag{font-size:13px;background:rgba(255,255,255,.08);border:1px solid rgba(255,255,255,.16);padding:4px 10px;border-radius:99px}
+.hero h1{font-size:clamp(32px,5vw,52px);font-weight:800;max-width:15ch}
+.hero p{color:#c5c9cf;max-width:56ch;margin:14px 0 0;font-size:17px}
+.hero{padding-bottom:0}
+.scene{position:relative;height:clamp(240px,34vw,360px);margin-top:clamp(18px,3vw,32px);cursor:pointer;-webkit-tap-highlight-color:transparent}
+.scene>svg{position:absolute;inset:0;width:100%;height:100%;display:block}
+.hint{position:absolute;top:10px;left:50%;transform:translateX(-50%);font-size:13px;font-weight:600;background:var(--vis);color:var(--visInk);padding:4px 12px;border-radius:99px;pointer-events:none;transition:opacity .3s;z-index:1}
+.parked .hint{opacity:0}
+.city,.lamps,.lane2,.far{animation:slide 9s linear infinite}
+.far{animation-duration:26s}.lamps{animation-duration:3s}.lane2{animation-duration:.5s}
+.speed{animation:speed .5s linear infinite}@keyframes speed{from{transform:translateX(0);opacity:.7}to{transform:translateX(-70px);opacity:0}}
+.parked .speed{display:none}
+@keyframes slide{to{transform:translateX(-1200px)}}
+.lane2{animation-name:slide80}@keyframes slide80{to{transform:translateX(-80px)}}
+.wheel{transform-box:fill-box;transform-origin:center;animation:spin .7s linear infinite}
+@keyframes spin{to{transform:rotate(360deg)}}
+.rig{animation:bob .35s ease-in-out infinite alternate}
+@keyframes bob{to{transform:translateY(-2px)}}
+.parked .city,.parked .lamps,.parked .lane2,.parked .far,.parked .wheel,.parked .rig{animation-play-state:paused}
+.seated{transition:opacity .25s}.parked .seated{opacity:0}
+.standing{opacity:0;transform:translateX(-90px);transition:opacity .4s .2s,transform .6s .2s}
+.parked .standing{opacity:1;transform:none}
+.wave{transform-box:view-box;transform-origin:731px 122px}
+.parked .wave{animation:wave .45s ease-in-out .8s 6 alternate}
+@keyframes wave{from{transform:rotate(-12deg)}to{transform:rotate(22deg)}}
+.bubble{opacity:0;transform:scale(.6);transform-box:fill-box;transform-origin:100% 100%;transition:opacity .3s,transform .3s;pointer-events:none}
+.parked .bubble{opacity:1;transform:none;transition-delay:.75s;pointer-events:auto}
+.sbtn{cursor:pointer}.sbtn rect{transition:filter .2s}.sbtn:hover rect{filter:brightness(1.08)}
+.sbtn:focus{outline:none}.sbtn:focus-visible rect{stroke:#fff;stroke-width:3}
+
+/* filtros */
+.bar{display:flex;flex-wrap:wrap;gap:10px;align-items:center;justify-content:space-between}
+.chips{display:flex;flex-wrap:wrap;gap:8px}
+.sub{margin-top:12px}.sub .chip{min-height:40px;font-size:14px}
+.count{opacity:.6;margin-left:6px;font-size:13px}
+.chip,select{font:500 15px Inter,sans-serif;min-height:44px;padding:0 16px;border-radius:99px;border:1.5px solid var(--line);background:var(--card);color:var(--ink);cursor:pointer}
+.chip[aria-pressed=true]{background:var(--ink);color:var(--bg);border-color:var(--ink)}
+select{border-radius:12px;font-size:16px}
+.chip:focus-visible,select:focus-visible,.buy:focus-visible,summary:focus-visible{outline:3px solid var(--vis);outline-offset:2px}
+.note{font-size:13px;color:var(--muted);margin:10px 0 0}
+/* tarjetas */
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(min(100%,280px),1fr));gap:18px;margin-top:22px}
+.card{background:var(--card);border:1px solid var(--line);border-radius:18px;display:flex;flex-direction:column;overflow:hidden}
+.pic{background:light-dark(#e9eae4,#25292e);height:230px;position:relative}
+.pic svg{position:absolute;inset:0;width:100%;height:100%}
+.gal{position:absolute;inset:0;display:flex;overflow-x:auto;scroll-snap-type:x mandatory;background:#fff;scrollbar-width:none}.gal::-webkit-scrollbar{display:none}
+.gal img{flex:0 0 100%;width:100%;height:100%;object-fit:contain;padding:14px;scroll-snap-align:center}
+.dots{position:absolute;bottom:10px;right:12px;font-size:13px;background:rgba(20,22,26,.75);color:#fff;padding:2px 10px;border-radius:99px}
+.search{flex:1 1 220px;max-width:340px;font:16px Inter,sans-serif;min-height:44px;padding:0 14px;border-radius:12px;border:1.5px solid var(--line);background:var(--card);color:var(--ink)}
+.search:focus-visible{outline:3px solid var(--vis);outline-offset:2px}
+.badge{z-index:1;position:absolute;top:12px;left:12px;font-size:13px;font-weight:600;background:var(--vis);color:var(--visInk);padding:3px 10px;border-radius:99px}
+.type{z-index:1;position:absolute;top:12px;right:12px;font-size:13px;background:var(--card);padding:3px 10px;border-radius:99px;border:1px solid var(--line)}
+.body{padding:18px;display:flex;flex-direction:column;gap:10px;flex:1}
+.card h3{font-size:21px;font-weight:700}
+.rate{font-size:14px;color:var(--muted)}
+.rate b{color:var(--ink)}
+.price{display:flex;align-items:baseline;gap:10px;flex-wrap:wrap}
+.price strong{font:800 28px Archivo,sans-serif;white-space:nowrap}
+.price s{color:var(--muted);font-size:14px;white-space:nowrap}
+.price em{font-style:normal;font-size:13px;font-weight:600;color:var(--deal);white-space:nowrap}
+.best{font-size:15px;margin:0}
+.card ul{margin:0;padding-left:18px;font-size:15px}
+.card li{margin:2px 0}
+.meta{font-size:14px;color:var(--muted);border-top:1px solid var(--line);padding-top:10px}
+.buy{margin-top:auto;display:flex;align-items:center;justify-content:center;min-height:48px;border-radius:12px;background:var(--vis);color:var(--visInk);font-weight:700;text-decoration:none;text-align:center;padding:10px 14px}
+.buy:hover{filter:brightness(.95)}
+.empty{grid-column:1/-1;color:var(--muted)}
+/* tabla y tallas */
+h2{font-size:clamp(26px,3.4vw,34px);font-weight:800;margin-bottom:8px}
+.lead{color:var(--muted);margin:0 0 18px;max-width:62ch}
+table{width:100%;border-collapse:collapse;background:var(--card);border-radius:14px;overflow:hidden;border:1px solid var(--line)}
+th,td{padding:12px 14px;text-align:left;border-bottom:1px solid var(--line);font-size:15px;vertical-align:top}
+th{font-size:13px;color:var(--muted);font-weight:600}
+td.n{text-align:right;white-space:nowrap}
+.tabs{margin:4px 0 18px}
+.step{margin:0 0 14px;max-width:70ch}
+.sizes.six{grid-template-columns:repeat(6,minmax(0,1fr))}
+.sizelink{font-size:14px;font-weight:600;color:var(--ink);text-underline-offset:3px;align-self:flex-start;padding:6px 0}
+.sizes{display:grid;grid-template-columns:repeat(4,minmax(0,1fr));gap:10px}
+.size{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px;text-align:center}
+.size b{display:block;font:800 30px Archivo,sans-serif}
+.size span{font-size:14px;color:var(--muted);white-space:nowrap}
+.types{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,220px),1fr));gap:14px}
+.types div{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:16px}
+.types h3{font-size:18px;margin-bottom:6px}
+.types p{margin:0;font-size:15px;color:var(--muted)}
+details{background:var(--card);border:1px solid var(--line);border-radius:14px;padding:4px 16px;margin-top:10px}
+summary{cursor:pointer;font-weight:600;min-height:44px;display:flex;align-items:center}
+details p{margin:0 0 14px;color:var(--muted)}
+footer{background:var(--asphalt);color:#c5c9cf;font-size:14px}
+footer b{color:#fff}
+@media(max-width:760px){.types{grid-template-columns:1fr}.sizes,.sizes.six{grid-template-columns:repeat(2,minmax(0,1fr))}}
+@media(max-width:600px){table{font-size:13px}.stack thead{display:none}.stack tr{display:grid;padding-block:10px}.stack td{display:flow-root;border:0;padding:3px 12px;padding-inline-start:8.5em;text-align:start}.stack td::before{content:attr(data-l);float:inline-start;width:7.5em;margin-inline-start:-8em;white-space:normal;color:var(--muted)}.stack td:empty{display:none}.stack tr+tr{border-top:1px solid var(--line)}}
+@media(prefers-reduced-motion:no-preference){.lane{animation:run 1.6s linear infinite}}
+@keyframes run{to{stroke-dashoffset:-80}}
+</style>
+<script>new MutationObserver(()=>{for(const c of document.querySelectorAll('.stack td:not([data-l])')){let i=0,p=c;while(p=p.previousElementSibling)i+=p.colSpan;c.dataset.l=c.closest('table').rows[0].cells[i]?.textContent||''}}).observe(document,{childList:true,subtree:true})</script>
+</head>
+<body>
+<svg width="0" height="0" style="position:absolute" aria-hidden="true">
+  <defs>
+    <linearGradient id="shine" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".35"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/></linearGradient>
+    <linearGradient id="visor" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#4a5058"/><stop offset="1" stop-color="#15181c"/></linearGradient>
+    <!-- casco integral de perfil, mirando a la izquierda -->
+    <g id="h-integral">
+      <path d="M30 118 C22 70 52 28 104 24 C150 21 184 48 190 92 L192 118 C192 128 184 132 174 132 L150 132 L142 150 L60 150 C44 150 33 138 30 118Z"/>
+      <path d="M190 74 L206 66 L198 88Z" opacity=".85"/>
+    </g>
+    <g id="h-abierto">
+      <path d="M44 112 C38 66 66 28 112 24 C156 21 186 50 190 92 L192 118 C192 128 184 132 174 132 L120 132 L112 112Z"/>
+    </g>
+  </defs>
+</svg>
+
+<header class="band hero">
+  <div class="wrap">
+    <div class="top">
+      <div class="logo"><i></i>Casco Listo</div>
+      <span class="tag">Contiene enlaces de afiliado</span>
+    </div>
+    <h1>Lo que el motero necesita para rodar todos los días</h1>
+    <p>Cascos, guantes, impermeables, baúles y accesorios que se consiguen en Mercado Libre Colombia. Escoge la categoría, busca por marca y cómpralo con envío y compra protegida.</p>
+  </div>
+  <div class="scene" id="scene" role="button" tabindex="0" aria-label="Moto animada: tócala para que el motero se baje y te salude">
+    <span class="hint">Toca la moto</span>
+    <svg viewBox="0 0 1200 300" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+      <defs>
+        <linearGradient id="sky" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#1f2226"/><stop offset="1" stop-color="#2b3036"/></linearGradient>
+      </defs>
+      <rect width="1200" height="300" fill="url(#sky)"/>
+      <circle cx="980" cy="60" r="26" fill="#e8e8e0" opacity=".12"/>
+      <g class="far" id="far"></g>
+      <g class="city" id="city"></g>
+      <rect y="232" width="1200" height="68" fill="#16181b"/>
+      <rect y="228" width="1200" height="6" fill="#3a3f45"/>
+      <g class="lamps" id="lamps"></g>
+      <g class="lane2"><line x1="0" y1="270" x2="1280" y2="270" stroke="#e8e8e0" stroke-width="5" stroke-dasharray="50 30" opacity=".55"/></g>
+      <ellipse cx="545" cy="262" rx="125" ry="8" fill="#000" opacity=".35"/>
+      <g class="speed" stroke="#e8e8e0" stroke-width="3" stroke-linecap="round" opacity=".6"><path d="M405 150 h-50 M395 180 h-70 M410 215 h-45"/></g>
+      <g class="rig">
+        <!-- caja de domicilios -->
+        <rect x="430" y="118" width="70" height="56" rx="6" fill="#e8e8e0"/>
+        <rect x="430" y="140" width="70" height="8" fill="#c8f031"/>
+        <!-- moto -->
+        <path d="M470 205 L425 200" stroke="#8a9099" stroke-width="8" stroke-linecap="round"/>
+        <path d="M470 228 L545 205" stroke="#5b6068" stroke-width="9" stroke-linecap="round"/>
+        <path d="M612 230 L630 150" stroke="#9aa0a8" stroke-width="8" stroke-linecap="round"/>
+        <rect x="518" y="188" width="44" height="28" rx="5" fill="#40454c"/>
+        <path d="M452 186 L498 170 L586 170 L620 150 L644 158 L616 198 L548 210 L470 204 Z" fill="#c8f031"/>
+        <path d="M498 170 L586 170 L620 150 L644 158 L640 166 L590 182 L500 182 Z" fill="#fff" opacity=".22"/>
+        <path d="M486 170 Q522 154 566 162 L566 172 L486 175 Z" fill="#15171a"/>
+        <path d="M624 146 L600 136" stroke="#15171a" stroke-width="7" stroke-linecap="round"/>
+        <circle cx="643" cy="163" r="7" fill="#fff6c4"/>
+        <g class="wheel"><circle cx="470" cy="230" r="31" fill="#15171a"/><circle cx="470" cy="230" r="20" fill="none" stroke="#8a9099" stroke-width="3"/><path d="M470 210 V250 M450 230 H490 M456 216 L484 244 M484 216 L456 244" stroke="#8a9099" stroke-width="3"/><path d="M470 230 V201" stroke="#c8f031" stroke-width="5" stroke-linecap="round"/><circle cx="470" cy="230" r="6" fill="#c9ccd1"/></g>
+        <g class="wheel"><circle cx="612" cy="230" r="31" fill="#15171a"/><circle cx="612" cy="230" r="20" fill="none" stroke="#8a9099" stroke-width="3"/><path d="M612 210 V250 M592 230 H632 M598 216 L626 244 M626 216 L598 244" stroke="#8a9099" stroke-width="3"/><path d="M612 230 V201" stroke="#c8f031" stroke-width="5" stroke-linecap="round"/><circle cx="612" cy="230" r="6" fill="#c9ccd1"/></g>
+        <!-- motero sentado -->
+        <g class="seated">
+          <path d="M522 166 L566 186 L560 214" fill="none" stroke="#24324d" stroke-width="17" stroke-linecap="round" stroke-linejoin="round"/>
+          <path d="M556 216 h16" stroke="#15171a" stroke-width="9" stroke-linecap="round"/>
+          <path d="M524 162 L548 112" stroke="#2f4a7a" stroke-width="30" stroke-linecap="round"/>
+          <path d="M531 148 L552 105" stroke="#c8f031" stroke-width="5" stroke-linecap="round"/>
+          <path d="M550 116 L578 134 L602 138" fill="none" stroke="#2f4a7a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/>
+          <circle cx="604" cy="138" r="6" fill="#15171a"/>
+          <circle cx="556" cy="86" r="24" fill="#e8e8e0"/>
+          <path d="M562 78 h20 a6 6 0 0 1 0 14 h-20 z" fill="#15171a"/>
+        </g>
+      </g>
+      <!-- motero de pie saludando -->
+      <g class="standing">
+        <ellipse cx="715" cy="262" rx="34" ry="6" fill="#000" opacity=".35"/>
+        <path d="M704 186 L700 252 M726 186 L730 252" stroke="#24324d" stroke-width="15" stroke-linecap="round"/>
+        <path d="M692 256 h16 M722 256 h16" stroke="#15171a" stroke-width="9" stroke-linecap="round"/>
+        <rect x="692" y="112" width="46" height="80" rx="16" fill="#2f4a7a"/>
+        <path d="M700 120 V188 M730 120 V188" stroke="#c8f031" stroke-width="5"/>
+        <path d="M697 124 L686 176" stroke="#2f4a7a" stroke-width="12" stroke-linecap="round"/>
+        <circle cx="685" cy="180" r="6" fill="#15171a"/>
+        <g class="wave"><path d="M731 122 L752 98 L760 70" fill="none" stroke="#2f4a7a" stroke-width="12" stroke-linecap="round" stroke-linejoin="round"/><circle cx="761" cy="64" r="8" fill="#15171a"/></g>
+        <circle cx="715" cy="86" r="25" fill="#e8e8e0"/>
+        <path d="M697 80 h36 a8 8 0 0 1 0 16 h-36 a8 8 0 0 1 0-16z" fill="#15171a"/>
+        <path d="M707 104 q8 6 16 0" fill="none" stroke="#8a9099" stroke-width="3" stroke-linecap="round"/>
+      </g>
+      <!-- globo -->
+      <g class="bubble">
+        <path d="M404 10 h286 a14 14 0 0 1 14 14 v110 a14 14 0 0 1-14 14 h-10 l12 18 l-30-18 h-258 a14 14 0 0 1-14-14 v-110 a14 14 0 0 1 14-14z" fill="#fff"/>
+        <text x="547" y="38" text-anchor="middle" font-family="Archivo,Inter,sans-serif" font-weight="800" font-size="17" fill="#15171a">¡Quiubo, motero! ¿Qué buscas?</text>
+        <g class="sbtn" data-go="Cascos" tabindex="0" role="button" aria-label="Cascos"><rect x="402" y="54" width="90" height="36" rx="9" fill="#c8f031"/><text x="447" y="78" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="14" fill="#1a2004">Cascos</text></g><g class="sbtn" data-go="Guantes" tabindex="0" role="button" aria-label="Guantes"><rect x="502" y="54" width="90" height="36" rx="9" fill="#c8f031"/><text x="547" y="78" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="14" fill="#1a2004">Guantes</text></g><g class="sbtn" data-go="Impermeables" tabindex="0" role="button" aria-label="Lluvia"><rect x="602" y="54" width="90" height="36" rx="9" fill="#c8f031"/><text x="647" y="78" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="14" fill="#1a2004">Lluvia</text></g>
+        <g class="sbtn" data-go="Baúles" tabindex="0" role="button" aria-label="Baúles"><rect x="402" y="100" width="90" height="36" rx="9" fill="#c8f031"/><text x="447" y="124" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="14" fill="#1a2004">Baúles</text></g><g class="sbtn" data-go="Accesorios" tabindex="0" role="button" aria-label="Accesorios"><rect x="502" y="100" width="90" height="36" rx="9" fill="#c8f031"/><text x="547" y="124" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="14" fill="#1a2004">Accesorios</text></g><g class="sbtn" data-go="ride" tabindex="0" role="button" aria-label="Seguir"><rect x="602" y="100" width="90" height="36" rx="9" fill="#15171a"/><text x="647" y="124" text-anchor="middle" font-family="Inter,sans-serif" font-weight="700" font-size="14" fill="#fff">Seguir</text></g>
+      </g>
+    </svg>
+  </div>
+</header>
+
+<main>
+  <section class="band" id="cascos">
+    <div class="wrap">
+      <div class="bar">
+        <div class="chips" id="cats" role="group" aria-label="Categoría"></div>
+        <input class="search" id="q" type="search" placeholder="Buscar producto o marca" aria-label="Buscar producto o marca">
+        <label><span class="note" style="margin-right:8px">Ordenar</span>
+          <select id="sort" aria-label="Ordenar">
+            <option value="rec">Recomendados</option>
+            <option value="asc">Precio: menor a mayor</option>
+            <option value="desc">Precio: mayor a menor</option>
+            <option value="rate">Mejor calificados</option>
+          </select>
+        </label>
+      </div>
+      <div class="chips sub" id="tipos" role="group" aria-label="Tipo de casco" hidden>
+        <button class="chip" data-t="todos" aria-pressed="true">Todos los cascos</button>
+        <button class="chip" data-t="Integral" aria-pressed="false">Integral</button>
+        <button class="chip" data-t="Abatible" aria-pressed="false">Abatible</button>
+        <button class="chip" data-t="Doble propósito" aria-pressed="false">Doble propósito</button>
+        <button class="chip" data-t="Abierto" aria-pressed="false">Abierto</button>
+      </div>
+      <p class="note">Precios vistos en Mercado Libre entre el 24 de noviembre y el 1 de diciembre de 2026. Pueden cambiar: el precio final es el que aparece allá.</p>
+      <div class="grid" id="grid"></div>
+    </div>
+  </section>
+
+  <section class="band" style="padding-top:0">
+    <div class="wrap">
+      <h2>¿Qué tipo de casco te sirve?</h2>
+      <div class="types">
+        <div><h3>Integral</h3><p>Cubre toda la cabeza, mentón incluido. Es el que más protege: ideal si recorres muchas horas o vas por avenidas y carretera.</p></div>
+        <div><h3>Abatible</h3><p>La mentonera se levanta. Te sirve si hablas mucho con clientes o haces domicilios y paras seguido, sin quitarte el casco.</p></div>
+        <div><h3>Doble propósito</h3><p>Integral con visera, para ciudad y destapado. La visera tapa el sol y la tierra; abre más el campo de visión.</p></div>
+        <div><h3>Abierto</h3><p>Liviano y fresco, para trayectos cortos en ciudad y scooters. Deja la cara y el mentón sin protección.</p></div>
+      </div>
+    </div>
+  </section>
+
+  <section class="band" style="padding-top:0">
+    <div class="wrap">
+      <h2 id="tallas">Saca tu talla en un minuto</h2>
+      <p class="lead">Escoge qué vas a comprar y sigue los pasos. Solo necesitas un metro de costura.</p>
+      <div class="chips tabs" role="group" aria-label="Guía de tallas">
+        <button class="chip" data-tab="t-casco" aria-pressed="true">Casco</button>
+        <button class="chip" data-tab="t-guantes" aria-pressed="false">Guantes</button>
+        <button class="chip" data-tab="t-imp" aria-pressed="false">Impermeable</button>
+      </div>
+
+      <div class="tpanel" id="t-casco">
+        <p class="step"><b>Cómo medir:</b> pasa el metro alrededor de la cabeza, un dedo por encima de las cejas y por encima de las orejas.</p>
+        <div class="sizes">
+          <div class="size"><b>S</b><span>55 cm</span></div>
+          <div class="size"><b>M</b><span>56–57 cm</span></div>
+          <div class="size"><b>L</b><span>58–59 cm</span></div>
+          <div class="size"><b>XL</b><span>59–60 cm</span></div>
+        </div>
+        <p class="note">Guía de los cascos Tech T-10 e ICH. Cada marca puede variar un poco: revisa la tabla de la publicación antes de comprar.</p>
+        <details><summary>¿Y si quedo entre dos tallas?</summary><p>El casco nuevo debe quedar ajustado, sin apretar ni dejar marcas, porque el acolchado cede con el uso. Si al moverlo con las manos se te mueve la piel de la cara con él, está bien. Si queda flojo, pide la talla menor.</p></details>
+        <details><summary>¿Qué significa que sea certificado?</summary><p>DOT y ECE 22.06 son normas de seguridad que prueban el casco contra impactos. En Colombia el casco debe cumplir la Resolución 1080 de 2019. Antes de pagar, confirma en la publicación qué certificación trae y que tenga su etiqueta.</p></details>
+      </div>
+
+      <div class="tpanel" id="t-guantes" hidden>
+        <p class="step"><b>Cómo medir:</b> con la mano abierta, pasa el metro alrededor de la palma, justo debajo de los nudillos y sin contar el pulgar. Mide la mano con la que escribes, que suele ser la más grande.</p>
+        <div class="sizes six">
+          <div class="size"><b>S</b><span>18–19,5 cm</span></div>
+          <div class="size"><b>M</b><span>19,5–20,5 cm</span></div>
+          <div class="size"><b>L</b><span>20,5–21,5 cm</span></div>
+          <div class="size"><b>XL</b><span>21,5–22,5 cm</span></div>
+          <div class="size"><b>XXL</b><span>22,5–23,5 cm</span></div>
+          <div class="size"><b>XXXL</b><span>23,5–24,5 cm</span></div>
+        </div>
+        <p class="note">Guía de los guantes estilo Pursuit. Las otras marcas suelen ser parecidas, pero confirma en cada publicación.</p>
+        <details><summary>¿Cómo deben quedar?</summary><p>Ajustados pero sin apretar: debes poder cerrar el puño y agarrar el manubrio sin que tiren en los nudillos. En la punta de los dedos no debe sobrar más de medio centímetro, porque si sobra tela pierdes agarre en el freno y el clutch. Si quedas entre dos tallas, en cuero o cuero sintético pide la menor, porque cede con el uso; en tela, la mayor.</p></details>
+      </div>
+
+      <div class="tpanel" id="t-imp" hidden>
+        <p class="step"><b>Cómo medir:</b> aquí manda tu estatura, no tu talla de camisa. Y pide <b>una talla más</b> de la que te dé la tabla: el impermeable va encima de tu ropa o chaqueta, y al sentarte en la moto el pantalón sube y la chaqueta se recoge.</p>
+        <div class="scroll"><table class="stack">
+          <thead><tr><th>Talla</th><th>Siliconado reflectivo</th><th>ICM 4 piezas</th></tr></thead>
+          <tbody>
+            <tr><td><b>S</b></td><td>Hasta 1,55 m</td><td>1,50 a 1,58 m</td></tr>
+            <tr><td><b>M</b></td><td>Hasta 1,60 m</td><td>1,58 a 1,68 m</td></tr>
+            <tr><td><b>L</b></td><td>Hasta 1,70 m</td><td>1,70 a 1,80 m</td></tr>
+            <tr><td><b>XL</b></td><td>Hasta 1,80 m</td><td>1,80 a 1,89 m</td></tr>
+          </tbody>
+        </table></div>
+        <p class="note">Cada tienda tiene su propia tabla, por eso la misma talla cambia de un impermeable a otro. Para el Prius Plus (de S a XXL) revisa la guía en su publicación.</p>
+        <details><summary>¿Cómo sé si me queda bien?</summary><p>Siéntate como si fueras en la moto. El pantalón debe tapar el tobillo y la bota del zapato, y la chaqueta debe cubrirte la cintura sin dejar la espalda al aire. Si al estirar los brazos hacia el manubrio la manga deja ver la muñeca, pide una talla más.</p></details>
+        <details><summary>¿Y el morral?</summary><p>No lo metas dentro de la chaqueta: se moja igual y te quita movilidad. Mejor un cubre maleta impermeable o un baúl.</p></details>
+      </div>
+    </div>
+  </section>
+</main>
+
+<footer class="band">
+  <div class="wrap">
+    <p><b>Aviso:</b> esta página tiene enlaces de afiliado de Mercado Libre. Si compras por ellos, recibo una pequeña comisión, y a ti no te cuesta nada más. Los datos salen de cada publicación; la compra, el envío y la garantía son con el vendedor en Mercado Libre.</p>
+    <p>Casco Listo · Recomendaciones para moteros en Colombia</p>
+  </div>
+</footer>
+
+<script>
+{
+const CATS=['Cascos','Guantes','Impermeables','Baúles','Accesorios'];
+const cascos=[
+ {id:'t10',name:'Tech T-10 Solid',cat:'Cascos',tipo:'Abierto',shape:'h-abierto',color:'#3b3f44',visor:'Humo',price:75000,old:0,rating:4.9,reviews:290,badge:'1° más vendido',
+  cert:'DOT + Res. 1080/2019',best:'El más barato y el más vendido. Para trayectos cortos en ciudad.',
+  feats:['Coraza ABS de alto impacto e interior EPS','Visor de policarbonato endurecido','Hebilla micrométrica','Peso aprox. 1.150 g'],
+  tallas:'S, L, XL',seller:'Tienda oficial Inducascos',url:'https://meli.la/2nrRg2n',imgs:['img/t10-1.webp']},
+ {id:'v151',name:'Xsports V151',cat:'Cascos',tipo:'Integral',shape:'h-integral',color:'#1b1d20',visor:'Transparente',price:234515,old:275900,rating:4.8,reviews:128,badge:'',
+  cert:'ECE 22.06',best:'Certificación europea y forro lavable. Para rodar muchas horas.',
+  feats:['Calota ABS, interior hipoalergénico removible','Visor antirayas con protección UV y cambio rápido','Ventilación y deflector nasal contra empañe','Cierre micrométrico'],
+  tallas:'S, M, L, XL',seller:'',url:'https://meli.la/1bRk7if',imgs:['img/v151-1.webp','img/v151-2.webp']},
+ {id:'fenix',name:'Spartan Fenix',cat:'Cascos',tipo:'Integral',shape:'h-integral',color:'#e6e7e4',visor:'Doble (con gafa solar)',price:266900,old:395900,rating:4.9,reviews:102,badge:'32% de descuento',
+  cert:'Ver publicación',best:'Doble visor: el solar interno se baja cuando hay mucho sol.',
+  feats:['Doble visor con protección UV','Interior desmontable y lavable, con EPS','Ventilación superior e inferior','Colores: blanco, gris y negro'],
+  tallas:'S, M, L, XL',seller:'',url:'https://meli.la/1eQTzXB',imgs:['img/fenix-1.webp','img/fenix-2.webp']},
+ {id:'ich',name:'ICH Abatible 3130',cat:'Cascos',tipo:'Abatible',shape:'h-integral',color:'#26292d',visor:'Humo',price:144500,old:170000,rating:4.8,reviews:58,badge:'',
+  cert:'Ver publicación',best:'Levantas la mentonera para hablar o tomar agua sin quitártelo.',
+  feats:['Mentonera abatible','Visor humo con protección UV','Ventilación superior y lateral','Negro mate'],
+  tallas:'S, L, XL',seller:'',url:'https://meli.la/2GvN7iH',imgs:['img/ich-1.webp']},
+ {id:'wolf',name:'Spartan Wolf DS',cat:'Cascos',tipo:'Doble propósito',shape:'h-integral',color:'#8d9298',visor:'Transparente',price:351600,old:475900,rating:4.9,reviews:89,badge:'',note:'Precio con cupón de Mercado Libre',
+  cert:'DOT',best:'Para ciudad y destapado: visera contra el sol y la tierra, y buena ventilación.',
+  feats:['Calota de policarbonato de alto impacto','Visor transparente de 2,2 mm, listo para Pinlock','Interior antialérgico, desmontable y lavable','Deflector nasal contra el empañe'],
+  meta:['El visor oscuro se vende aparte'],tallas:'S, L',seller:'Tienda oficial Spartan',url:'https://meli.la/2y9ybgw',imgs:['img/wolf-1.webp','img/wolf-2.webp']},
+ {id:'xs165',name:'X-Sports 165',cat:'Cascos',tipo:'Abatible',shape:'h-integral',color:'#9a9ea3',visor:'Con gafa solar interna',price:243540,old:405900,rating:4.7,reviews:96,badge:'40% de descuento',
+  cert:'ECE 22.06',best:'Abatible y con visera: levantas la mentonera en cada parada y te protege del sol.',
+  feats:['Mentonera abatible con visera superior','Gafa solar interna retráctil','Policarbonato de alto impacto','Cierre micrométrico'],
+  tallas:'S, M, L, XL',seller:'',url:'https://meli.la/2u8E8mX',imgs:['img/xs165-1.webp']},
+ {id:'ich501',name:'ICH 501 SP',cat:'Cascos',tipo:'Integral',shape:'h-integral',color:'#1b1d20',visor:'Humo',price:102000,old:120000,rating:4.8,reviews:1822,badge:'+5 mil vendidos',
+  cert:'DOT + Res. 1080/2019',best:'El integral certificado más barato de la página, y de los más vendidos. Llega rápido con envío Full.',
+  feats:['Coraza ABS e interior EPS de alta densidad','Visor de policarbonato con protección UV, de fácil liberación','Cacheteras removibles, forro transpirable e hipoalergénico','Ventilación frontal y superior, con salida trasera','Hebilla micrométrica · Peso aprox. 1.430 g'],
+  meta:['Garantía del vendedor: 3 meses'],tallas:'S, M, L, XL',seller:'',url:'https://meli.la/15c1HC7',imgs:['img/ich501-1.webp','img/ich501-2.webp','img/ich501-3.webp']},
+ {id:'ich102',name:'ICH 102 Solid',cat:'Cascos',tipo:'Abierto',shape:'h-abierto',color:'#7d8187',visor:'Humo, con visera',price:93500,old:110000,rating:4.9,reviews:241,badge:'+500 vendidos',
+  cert:'DOT + Res. 1080/2019',best:'Abierto, liviano y con visera para el sol. Para ciudad y scooter, por menos de $100.000.',
+  feats:['Coraza ABS de alto impacto e interior EPS','Visor antirayas con protección UV','Visera que protege los ojos del sol','Tapizado antialérgico','Hebilla micrométrica · Peso aprox. 1.250 g'],
+  meta:['Colores: gris mate y negro'],tallas:'S, M, L, XL',seller:'Tienda oficial ICH',url:'https://meli.la/1FYDLno',imgs:['img/ich102-1.webp','img/ich102-2.webp']},
+ {id:'krm',name:'KRM H308-Evo para niños',cat:'Cascos',tipo:'Integral',shape:'h-integral',color:'#8a63e0',visor:'De color, con protección UV',price:127500,old:150000,rating:4.7,reviews:117,badge:'Para niños',
+  cert:'DOT (FMVSS 218)',best:'Casco integral liviano para niñas y niños, con diseños de colores. Solo talla XS (52–54 cm).',
+  feats:['Coraza ABS e interior EPS de alta densidad','Cacheteras desmontables y lavables','Visor de policarbonato con protección UV, de cambio rápido','Hebilla micrométrica · Peso aprox. 700 g'],
+  meta:['Talla única XS: 52–54 cm','Varios diseños y colores','En Colombia no se permite llevar en moto a pasajeros menores de 10 años (Ley 2251 de 2022)'],tallas:'',seller:'',url:'https://meli.la/2dd7kP4',imgs:['img/krm-1.webp']},
+ {id:'dr1',name:'Baúl DR1 Urban Lock 45 L',cat:'Baúles',tipo:'',shape:'',color:'',price:135800,old:300000,rating:4.9,reviews:354,badge:'54% de descuento',
+  cert:'',best:'Cabe un casco integral y tus cosas. Trae soporte y se quita fácil para llevarlo contigo.',
+  feats:['Capacidad de 45 litros, para 1 casco integral','Cierre Urban Lock con llave','Incluye soporte de montaje trasero; es desmontable','Reflectivos a los lados y forro interior','Polipropileno · 32 × 42 × 35 cm (alto × ancho × fondo)'],
+  meta:['+1.000 vendidos · Tienda oficial DR1','Envío Full'],tallas:'',seller:'',url:'https://meli.la/2aSL55Q',imgs:['img/dr1-1.webp','img/dr1-2.webp','img/dr1-3.webp']},
+ {id:'motoau',name:'Baúl MOTOAU 65 L para 2 cascos',cat:'Baúles',tipo:'',shape:'',color:'',price:304290,old:599900,rating:4.7,reviews:87,badge:'49% de descuento',
+  cert:'',best:'El grande: caben 2 cascos. Para quien lleva parrillero o mucha carga en el día.',
+  feats:['Capacidad de 65 litros, para 2 cascos','Espaldar para el parrillero y base de aluminio','Soporte incluido; es desmontable','Doble cierre con llave y forro acolchado por dentro','Medidas: 40 × 50 × 40 cm (alto × ancho × fondo)'],
+  meta:['+100 vendidos · Vendedor MercadoLíder'],tallas:'',seller:'',url:'https://meli.la/2gyxEiS',imgs:['img/motoau-1.webp','img/motoau-2.webp','img/motoau-3.webp']},
+ {id:'titan',name:'Baúl DR1 Alupro Titan 45 L en aluminio',cat:'Baúles',tipo:'',shape:'',color:'',price:421805,old:700000,rating:4.8,reviews:33,badge:'39% de descuento',
+  cert:'',best:'El más resistente: todo en aluminio, con parrillas laterales para amarrar carga extra. Para viajes y carretera.',
+  feats:['Aluminio de 1,2 mm, para 1 casco integral','Parrillas laterales para amarrar maletas o carga extra','Doble chapa metálica con 2 llaves y anclaje independiente a la base','Espaldar acolchado y forro interior','Incluye parrilla de montaje y tornillos · Peso aprox. 9,3 kg'],
+  meta:['Medidas: 42,5 × 47,5 × 38 cm (alto × ancho × fondo)','+100 vendidos · Tienda oficial DR1'],tallas:'',seller:'',url:'https://meli.la/2dTu6Ud',imgs:['img/titan-1.webp','img/titan-2.webp','img/titan-3.webp']},
+ {id:'imp1',name:'Impermeable siliconado con reflectivos',cat:'Impermeables',tipo:'',shape:'',color:'',price:59900,old:0,rating:4.8,reviews:1124,badge:'1° más vendido en impermeables',
+  cert:'',best:'Chaqueta y pantalón livianos con reflectivos, y trae zapatones. Muy usado por domiciliarios.',
+  feats:['Chaqueta con capota, cremallera y velcro; puños y cintura con resorte','Pantalón de bota recta con refuerzo en la entrepierna','Líneas reflectivas para que te vean de noche','Incluye zapatones sencillos y tula para guardarlo','Material PVC siliconado'],
+  meta:['Pide una talla más de la que usas: S hasta 1,55 m · M hasta 1,60 · L hasta 1,70 · XL hasta 1,80 m','Reflectivos en 5 colores, como fucsia','+1.000 vendidos'],tallas:'S, M, L, XL',seller:'',url:'https://meli.la/1dNLFkd',imgs:['img/imp1-1.webp','img/imp1-2.webp']},
+ {id:'imp2',name:'Impermeable ICM unisex 4 piezas',cat:'Impermeables',tipo:'',shape:'',color:'',price:63631,old:79999,rating:4.7,reviews:727,badge:'20% de descuento',
+  cert:'',best:'Para hombre y mujer, con costuras selladas y doble cierre para que no se filtre el agua.',
+  feats:['Chaqueta con capota que se guarda en el cuello alto','Doble cierre de velcro y cremallera; costuras selladas por alta frecuencia','Refuerzo en axilas, entrepierna y zonas de impacto','Reflectivo en espalda, mangas y pantalón','Incluye zapatones de obsequio y tula; material PVC siliconado'],
+  meta:['Pide una talla más si usas chaqueta o protecciones debajo','S 1,50–1,58 m · M 1,58–1,68 · L 1,70–1,80 · XL 1,80–1,89 m','Los zapatones resbalan: úsalos solo en la moto, no para caminar','4 colores de reflectivo · Garantía: 15 días · +1.000 vendidos'],tallas:'M, L, XL',seller:'',url:'https://meli.la/2LnPF6L',imgs:['img/imp2-1.webp','img/imp2-2.webp']},
+ {id:'prius',name:'Impermeable Prius Plus ultraliviano',cat:'Impermeables',tipo:'',shape:'',color:'',price:120000,old:0,rating:4.6,reviews:204,badge:'Ultraliviano',
+  cert:'',best:'El de mejor calidad: liviano, con costuras termoselladas y solapa sobre la cremallera. Hay hasta talla XXL.',
+  feats:['Poliéster revestido en PVC, liviano','Costuras termoselladas para que no entre agua','Solapa que tapa la cremallera de la chaqueta','Ajuste de 3 velcros en la bota y refuerzo en la entrepierna','Incluye tula para llevarlo'],
+  meta:['No incluye zapatones ni capucha','Para hombre y mujer','+500 vendidos · Envío Full · Vendedor MercadoLíder'],tallas:'S, M, L, XL, XXL',seller:'',url:'https://meli.la/2HGMYtJ',imgs:['img/prius-1.webp','img/prius-2.webp']},
+ {id:'y12',name:'Intercomunicador Y12 Pro (pack x2)',cat:'Accesorios',tipo:'',shape:'',color:'',price:91318,old:0,rating:4.7,reviews:1358,badge:'1° más vendido en intercomunicadores',
+  cert:'',best:'Dos intercomunicadores para hablar moto a moto, escuchar música y contestar llamadas con manos libres.',
+  feats:['Bluetooth 5.4, conecta hasta 2 celulares','Comunicación entre 2 motos hasta 500 m, según la publicación','Cancelación de ruido CVC y DSP','Batería de 500 mAh: carga en 2 h, 13 a 25 h de uso','Resistente a la lluvia (IPX6) · Compatible con Android e iOS'],
+  meta:['Incluye 2 intercomunicadores, micrófonos, cables tipo C y velcros','+5 mil vendidos · Vendedor MercadoLíder'],tallas:'',seller:'',url:'https://meli.la/2GSrmzJ',imgs:['img/y12-1.webp','img/y12-2.webp']},
+ {id:'q58',name:'Intercomunicador Q58-Max (pack x2)',cat:'Accesorios',tipo:'',shape:'',color:'',price:115000,old:0,rating:4.7,reviews:201,badge:'Con pantalla y radio FM',
+  cert:'',best:'Más completo que el Y12 Pro: pantalla, radio FM, linterna y música desde memoria, sin depender del celular.',
+  feats:['Comunicación entre 2 motos de 1 a 1,2 km, según la publicación','Pantalla LCD con batería, volumen y emisora','Radio FM y lector de memoria microSD de hasta 32 GB','Batería de 1.000 mAh: hasta 25 h hablando por teléfono, 13 h entre motos','Linterna LED, botones grandes para usar con guantes, resistente a la lluvia (IPX6)'],
+  meta:['Conecta 2 celulares a la vez · Contesta llamadas automáticamente','Incluye 2 intercomunicadores, micrófonos, bases con clip y velcros','+500 vendidos · Vendedor MercadoLíder'],tallas:'',seller:'',url:'https://meli.la/1926SNZ',imgs:['img/q58-1.webp','img/q58-2.webp']},
+ {id:'y12one',name:'Intercomunicador Y12 Pro (1 unidad)',cat:'Accesorios',tipo:'',shape:'',color:'',price:53534,old:0,rating:4.7,reviews:153,badge:'El más barato',
+  cert:'',best:'Para llamadas manos libres, GPS y música en el casco. Si quieren hablar moto a moto, cada uno necesita el suyo.',
+  feats:['Conecta 2 celulares a la vez y contesta llamadas automáticamente','Música y conversación al mismo tiempo','Batería de 1.000 mAh: hasta 25 h en llamadas, 15 h entre motos','Habla con otra moto hasta 500 m, también con otras marcas, según la publicación','Resistente a la lluvia (IPX6) · Luces que se pueden apagar'],
+  meta:['Trae 1 intercomunicador, micrófono, cable, clip y velcros','Si van a ser 2, el pack x2 sale más barato por unidad','+500 vendidos · Vendedor MercadoLíder'],tallas:'',seller:'',url:'https://meli.la/2hZ5jvM',imgs:['img/y12one-1.webp','img/y12one-2.webp']},
+ {id:'cam',name:'Cámara de acción 4K con WiFi',cat:'Accesorios',tipo:'',shape:'',color:'',price:72800,old:99900,rating:4.1,reviews:79,badge:'27% de descuento',
+  cert:'',best:'Para grabar tus rodadas y tener video si pasa algo en la vía. Económica, para empezar.',
+  feats:['Video 4K (3840 × 2160) y fotos de 16 Mpx, según la publicación','Carcasa contra agua y control remoto incluidos','WiFi para pasar los videos al celular','Pantalla de 2 pulgadas · Graba en memoria microSD','Muy liviana: 44 g'],
+  meta:['Calificación más baja que el resto (4.1): revisa las opiniones antes de comprar','Vendedor MercadoLíder'],tallas:'',seller:'',url:'https://meli.la/2smb6x2',imgs:['img/cam-1.webp','img/cam-2.webp','img/cam-3.webp']},
+ {id:'soporte',name:'Soporte de celular impermeable para moto',cat:'Accesorios',tipo:'',shape:'',color:'',price:124100,old:170000,rating:0,reviews:0,badge:'27% de descuento',
+  cert:'',best:'Para domiciliarios: el celular va a la vista y protegido de la lluvia, y lo puedes cargar mientras ruedas.',
+  feats:['Estuche sellado contra agua y polvo (IP66)','Brazo metálico de aluminio, antivibración, gira en varios ángulos','Pantalla táctil sin abrir el estuche','Entrada de carga sellada abajo; trae cable','Se monta en el manillar o en la base del espejo'],
+  meta:['Para celulares de 5 a 6,7 pulgadas; mide el tuyo antes de comprar','+100 vendidos · Envío Full · Vendedor MercadoLíder','Garantía: 1 mes por defectos de fábrica'],tallas:'',seller:'',url:'https://meli.la/2PzdfL7',imgs:['img/soporte-1.webp','img/soporte-2.webp']},
+ {id:'probiker',name:'Guantes Probiker',cat:'Guantes',tipo:'',shape:'',color:'',price:29900,old:0,rating:4.7,reviews:634,badge:'1° más vendido en guantes',
+  cert:'',best:'Los más baratos y con protección en nudillos y dedos. Para el día a día en ciudad.',
+  feats:['Protección rígida en nudillos y dedos','Perforaciones para ventilar la mano','Resistentes al desgaste diario'],
+  meta:['Color negro'],tallas:'S, M, L, XL, XXL',seller:'',url:'https://meli.la/17v9YUi',imgs:['img/probiker-1.webp']},
+ {id:'fox',name:'Guantes Fox Dirtpaw Race',cat:'Guantes',tipo:'',shape:'',color:'',price:59900,old:0,rating:4.4,reviews:84,badge:'Más vendido',
+  cert:'',best:'Livianos y frescos, de estilo motocross. Buen agarre, pero sin protector de nudillos.',
+  feats:['Palma de Clarino resistente a la fricción','Tela de poliéster con silicona','Sin protector de nudillos'],
+  meta:['Colores: negro y azul'],tallas:'L',seller:'',url:'https://meli.la/2Zc8GVM',imgs:['img/fox-1.webp','img/fox-2.webp']},
+ {id:'suomy',name:'Guantes Suomy impermeables',cat:'Guantes',tipo:'',shape:'',color:'',price:90000,old:100000,rating:4.9,reviews:14,badge:'Para lluvia',
+  cert:'',best:'Para la temporada de lluvias: impermeables, con protección en nudillos y dedos táctiles para usar el celular.',
+  feats:['Impermeables, según la publicación','Protector rígido de nudillos y refuerzo en la palma','Dedos táctiles para manejar el celular sin quitártelos','Puño largo con cierre de velcro y detalles reflectivos','Peso aprox. 250 g'],
+  meta:['Color negro con verde','Talla: revisa en la publicación cuáles hay disponibles','Garantía del vendedor: 30 días'],tallas:'',seller:'',url:'https://meli.la/1bY6Zsf',imgs:['img/suomy-1.webp']},
+ {id:'pursuit',name:'Guantes estilo Pursuit en cuero sintético',cat:'Guantes',tipo:'',shape:'',color:'',price:77500,old:100900,rating:4.6,reviews:728,badge:'+1.000 vendidos',
+  cert:'',best:'Estilo retro y elegante, con nudillos protegidos y dedos táctiles. Para ciudad, todo el año.',
+  feats:['Cuero sintético con nudillos acolchados','Dedos índice y pulgar táctiles para usar el celular','Semiimpermeables y antideslizantes','Cierre de velcro en la muñeca · Peso aprox. 200 g'],
+  meta:['Color negro','Mide el contorno de tu mano: S 18–19,5 cm · M 19,5–20,5 · L 20,5–21,5 · XL 21,5–22,5 · XXL 22,5–23,5','Garantía del vendedor: 60 días · Vendedor MercadoLíder'],tallas:'S, M, L, XL, XXL',seller:'',url:'https://meli.la/32HtnWz',imgs:['img/pursuit-1.webp','img/pursuit-2.webp']}
+];
+const fmt=n=>'$'+n.toLocaleString('es-CO');
+const off=c=>c.old?Math.round((1-c.price/c.old)*100):0;
+const helmet=(c,x,y,s)=>`<g transform="translate(${x} ${y}) scale(${s})">
+  <ellipse cx="110" cy="156" rx="78" ry="8" fill="#000" opacity=".25"/>
+  <use href="#${c.shape}" fill="${c.color}"/>
+  ${c.shape==='h-integral'?'<path d="M34 92 C40 70 60 60 84 60 L120 62 C128 64 130 72 126 82 L118 108 L40 108 Z" fill="url(#visor)"/>':'<path d="M50 70 C60 58 80 54 110 56 L112 96 L52 100 Z" fill="url(#visor)" opacity=".9"/>'}
+  ${c.tipo==='Abatible'?'<path d="M128 108 L140 132" stroke="#000" stroke-opacity=".35" stroke-width="3"/>':''}
+  <circle cx="138" cy="84" r="5" fill="#8a9099"/>
+  <use href="#${c.shape}" fill="url(#shine)"/>
+</g>`;
+// escena de la moto
+{
+  const city=document.getElementById('city'),lamps=document.getElementById('lamps');
+  const H=[110,150,90,170,125,80,140,105,160,95,130,115];let b='';
+  for(let r=0;r<2;r++)for(let i=0,x=0;i<H.length;i++){const w=70+(i*37%40),h=H[i],X=r*1200+x;
+    b+=`<rect x="${X}" y="${230-h}" width="${w}" height="${h}" fill="${i%2?'#2a2e34':'#252a2f'}"/>`;
+    for(let wy=230-h+14;wy<220;wy+=22)for(let wx=X+10;wx<X+w-12;wx+=18)if((wx*7+wy*3+i)%5<2)b+=`<rect x="${wx}" y="${wy}" width="8" height="10" fill="#e8d98a" opacity=".35"/>`;
+    x+=w+(i%3?6:22);}
+  city.innerHTML=b;
+  let f='';for(let r=0;r<2;r++)for(let x=0;x<1200;x+=160)f+=`<path d="M${r*1200+x} 230 L${r*1200+x+80} ${120+(x*13%60)} L${r*1200+x+160} 230Z" fill="#23272c"/>`;
+  document.getElementById('far').innerHTML=f;
+  let l='';for(let x=60;x<2400;x+=300)l+=`<path d="M${x} 232 V150 h24" fill="none" stroke="#3d434a" stroke-width="5"/><circle cx="${x+26}" cy="152" r="5" fill="#fff6c4" opacity=".8"/>`;
+  lamps.innerHTML=l;
+  const sc=document.getElementById('scene');
+  const toggle=()=>sc.classList.toggle('parked');
+  sc.addEventListener('click',e=>{
+    const btn=e.target.closest('.sbtn');
+    if(btn){e.stopPropagation();go(btn.dataset.go);return}
+    if(!sc.classList.contains('parked'))toggle();
+  });
+  sc.addEventListener('keydown',e=>{
+    if(e.key!=='Enter'&&e.key!==' ')return;e.preventDefault();
+    const btn=e.target.closest('.sbtn');btn?go(btn.dataset.go):toggle();
+  });
+  function go(k){
+    if(k==='ride'){sc.classList.remove('parked');return}
+    const chip=document.querySelector(`#cats [data-c="${k}"]`);if(chip)chip.click();
+    document.getElementById('cascos').scrollIntoView({behavior:'smooth'});
+  }
+}
+
+let cat='Todo',filtro='todos',orden='rec',busca='';
+const catsEl=document.getElementById('cats'),tiposEl=document.getElementById('tipos');
+function drawCats(){
+  const opts=['Todo',...CATS.filter(k=>cascos.some(c=>c.cat===k))];
+  catsEl.innerHTML=opts.map(k=>`<button class="chip" data-c="${k}" aria-pressed="${k===cat}">${k}<span class="count">${k==='Todo'?cascos.length:cascos.filter(c=>c.cat===k).length}</span></button>`).join('');
+  tiposEl.hidden=cat!=='Cascos';
+}
+catsEl.addEventListener('click',e=>{const b=e.target.closest('[data-c]');if(!b)return;cat=b.dataset.c;filtro='todos';tiposEl.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x.dataset.t==='todos')));drawCats();render()});
+const grid=document.getElementById('grid');
+function render(){
+  let list=cascos.filter(c=>(cat==='Todo'||c.cat===cat)&&(cat!=='Cascos'||filtro==='todos'||c.tipo===filtro)&&(!busca||(c.name+' '+c.cat+' '+(c.tipo||'')+' '+(c.visor||'')).toLowerCase().includes(busca)));
+  if(orden==='asc')list=[...list].sort((a,b)=>a.price-b.price);
+  if(orden==='desc')list=[...list].sort((a,b)=>b.price-a.price);
+  if(orden==='rate')list=[...list].sort((a,b)=>b.rating-a.rating||b.reviews-a.reviews);
+  grid.innerHTML=list.length?list.map(c=>`<article class="card">
+    <div class="pic">${c.imgs&&c.imgs.length?`<div class="gal" tabindex="0" aria-label="Fotos de ${c.name}">${c.imgs.map((u,i)=>`<img src="${u}" alt="${c.name}, foto ${i+1}" loading="lazy">`).join('')}</div>${c.imgs.length>1?`<span class="dots">${c.imgs.length} fotos · desliza</span>`:''}`:(c.shape?`<svg viewBox="0 0 240 170" aria-hidden="true">${helmet(c,10,0,1)}</svg>`:'')}
+      ${c.badge?`<span class="badge">${c.badge}</span>`:''}<span class="type">${c.tipo||c.cat}</span></div>
+    <div class="body">
+      <h3>${c.name}</h3>
+      ${c.rating?`<div class="rate"><b>★ ${c.rating.toFixed(1)}</b> · ${c.reviews} opiniones en Mercado Libre</div>`:''}
+      <div class="price"><strong>${fmt(c.price)}</strong>${c.old?`<s>${fmt(c.old)}</s><em>${off(c)}% menos</em>`:''}</div>
+      ${c.note?`<p class="note" style="margin:0">${c.note}</p>`:''}<p class="best">${c.best}</p>
+      <ul>${c.feats.map(f=>`<li>${f}</li>`).join('')}</ul>
+      <div class="meta">${[c.cert?`Certificación: ${c.cert}`:'',c.tallas?`Tallas: ${c.tallas}`:'',...(c.meta||[]),c.seller||''].filter(Boolean).join('<br>')}</div>
+      ${['Cascos','Guantes','Impermeables'].includes(c.cat)?`<a class="sizelink" href="#tallas" data-t="${c.cat}">¿Cuál es mi talla?</a>`:''}<a class="buy" href="${c.url}" target="_blank" rel="sponsored noopener">Ver fotos y comprar en Mercado Libre</a>
+    </div></article>`).join(''):'<p class="empty">No hay productos con ese filtro todavía.</p>';
+}
+tiposEl.querySelectorAll('.chip').forEach(b=>b.addEventListener('click',()=>{
+  filtro=b.dataset.t;
+  tiposEl.querySelectorAll('.chip').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  render();
+}));
+drawCats();
+document.querySelectorAll('.tabs .chip').forEach(b=>b.addEventListener('click',()=>{
+  document.querySelectorAll('.tabs .chip').forEach(x=>x.setAttribute('aria-pressed',String(x===b)));
+  document.querySelectorAll('.tpanel').forEach(p=>p.hidden=p.id!==b.dataset.tab);
+}));
+document.getElementById('grid').addEventListener('click',e=>{const a=e.target.closest('.sizelink');if(!a)return;e.preventDefault();
+  const map={Cascos:'t-casco',Guantes:'t-guantes',Impermeables:'t-imp'};const b=document.querySelector(`.tabs [data-tab="${map[a.dataset.t]}"]`);if(b)b.click();
+  document.getElementById('tallas').scrollIntoView({behavior:'smooth'});});
+document.getElementById('sort').addEventListener('change',e=>{orden=e.target.value;render()});
+document.getElementById('q').addEventListener('input',e=>{busca=e.target.value.toLowerCase().trim();render()});
+render();
+}
+</script>
+</body>
+</html>
